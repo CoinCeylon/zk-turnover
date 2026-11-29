@@ -8,6 +8,7 @@ import {
 } from "@zk-turnover/contracts-spec";
 import { createGatewayApp, type GatewayRuntimeAdapters } from "./server.js";
 
+export * from "./middleware/zkAuthMiddleware.js";
 export type { GatewayRuntimeAdapters } from "./server.js";
 export { createGatewayApp, type CreateGatewayAppOptions } from "./server.js";
 export {
