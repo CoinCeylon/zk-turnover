@@ -1,15 +1,44 @@
-# Member 1 Track — API Gateway, `x402` Middleware & AI Agent (`@zk-turnover/api-gateway`)
+# Veil402 API Gateway & AI Agent (`@zk-turnover/api-gateway`)
 
-## Ownership
-1. Serve `GET /api/catalog`, `POST /api/query/:endpointId` (returning `HTTP 402` challenge without headers, `HTTP 200` with verified data + `AdvancedVerificationTrace` once headers verify), `POST /api/agent/research`, and `POST /api/provider/endpoints`.
-2. Enforce `HTTP_HEADERS.MIDNIGHT_ZK_PROOF` and `HTTP_HEADERS.PAYMENT_SIGNATURE` checks via `MidnightAdapter` and `CardanoAdapter`.
-3. Build the autonomous AI Research Assistant loop that handles `HTTP 402` challenges automatically.
+Express gateway implementing the `x402` + Midnight ZK gating middleware, SQLite nullifier replay protection, Ed25519 delivery receipts, provider SLA registration/settlement routes, and the autonomous AI research agent.
 
-## Working Independently
-Keep `MIDNIGHT_MODE=mock` and `CARDANO_MODE=mock` in `.env`. Both adapters from `@zk-turnover/contracts-spec` enforce real business rules (tier, jurisdiction, nullifier replay, underpayment) in memory so you never wait on Member 2 or Member 3.
+## Endpoints
 
-## Solo Verification
+| Method & Path | Description |
+| :--- | :--- |
+| `GET /` | Status page (HTML) or endpoint summary (JSON) |
+| `GET /api/health` | Service health, active adapter modes, nullifier count, Ed25519 receipt public key |
+| `GET /api/catalog` | Returns `DatasetEndpoint[]` |
+| `GET /api/catalog/:endpointId` | Returns a single `DatasetEndpoint` |
+| `POST /api/x402/prepare` | Prepares Cardano `x402` tx CBOR and Midnight ZK proof headers |
+| `POST /api/query/:endpointId` | Protected by `createVeil402GateMiddleware`: returns `402` when unpaid, or `200` with verified data + trace |
+| `POST /api/agent/research` | Executes autonomous `HTTP 402 -> ZK Proof -> Cardano x402` research within `maxBudgetLovelace` |
+| `POST /api/agent/research/stream` | SSE stream (`text/event-stream`) of agent step events |
+| `POST /api/provider/endpoints` | Registers a custom gated endpoint and posts an SLA bond |
+| `GET /api/provider/bonds` | Lists `SlaBondStatus[]` across all endpoints |
+| `POST /api/provider/settle/:endpointId` | Triggers revenue split settlement |
+| `POST /api/provider/refund/:endpointId` | Triggers an SLA breach refund tx |
+| `GET /api/receipts` | Lists recent delivery receipts and verification traces |
+| `GET /api/receipts/:nullifierHash` | Returns a receipt record and signature validity |
+| `POST /api/receipts/:nullifierHash/verify` | Verifies the Ed25519 delivery receipt signature |
+
+## Development & Verification
+
 ```bash
-npm run dev:gateway
+npm run build:spec
+npm --workspace=@zk-turnover/api-gateway run build
 npm run test:gateway
+npm run dev:gateway
 ```
+
+Smoke check against a running gateway instance:
+
+```bash
+npm --workspace=@zk-turnover/api-gateway run smoke
+```
+
+## Adapters & Configuration
+
+By default (`MIDNIGHT_MODE=mock`, `CARDANO_MODE=mock`), the gateway uses `MockMidnightAdapter` and `MockCardanoAdapter` from `@zk-turnover/contracts-spec` with SQLite persistence via `node:sqlite`. Pass live adapters into `resolveGatewayAdapters(process.env, { midnight, cardano })` (or `createGatewayApp({ adapters })`) and set `MIDNIGHT_MODE=live` / `CARDANO_MODE=live` in `.env` when switching to live chains.
+
+Set `AI_AGENT_API_KEY` (`AIza...` for Gemini or `sk-...` for OpenAI) to synthesize agent answers via an LLM; when unset, deterministic markdown synthesis is used.
