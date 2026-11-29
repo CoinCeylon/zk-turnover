@@ -9,5 +9,25 @@ services:
     restart: unless-stopped
     profiles: ["midnight", "full"]
 
-  # Member 1 & Member 4 will attach Dockerfile builds for `api-gateway` and `web`
-  # under the `full` profile before the clean-machine judge test on Dec 13.
+  # API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: packages/api-gateway/Dockerfile
+    container_name: veil402-api-gateway
+    ports:
+      - "${GATEWAY_PORT:-4000}:4000"
+    env_file:
+      - .env
+    environment:
+      GATEWAY_PORT: "4000"
+      SQLITE_PATH: "/app/data/gateway.sqlite"
+      MIDNIGHT_PROOF_SERVER_URL: "http://midnight-proof-server:6300"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - midnight-proof-server
+    restart: unless-stopped
+    profiles: ["full"]
+
+  # Member 4 will attach Dockerfile build for `web` under the `full` profile.

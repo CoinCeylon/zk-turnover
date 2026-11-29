@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import {
   MockCardanoAdapter,
   MockMidnightAdapter,
@@ -5,19 +6,23 @@ import {
   type CardanoAdapter,
   type MidnightAdapter,
 } from "@zk-turnover/contracts-spec";
+import { createGatewayApp, type GatewayRuntimeAdapters } from "./server.js";
 
 export * from "./middleware/zkAuthMiddleware.js";
+export type { GatewayRuntimeAdapters } from "./server.js";
+export { createGatewayApp, type CreateGatewayAppOptions } from "./server.js";
+export {
+  createVeil402GateMiddleware,
+  buildHttp402Challenge,
+  parseZkProofHeaders,
+  type X402GateDependencies,
+  type VerifiedGateContext,
+} from "./middleware/x402Gate.js";
+export { AutonomousResearchAgent, BudgetCapExceededError } from "./agent/researchAgent.js";
+export { GatewayCredentialManager, type BusinessPassPresetId } from "./agent/credentialManager.js";
+export { SqliteGatewayStore } from "./store/gatewayStore.js";
+export { Ed25519ReceiptSigner, verifyDeliveryReceipt } from "./crypto/receiptSigner.js";
 
-export interface GatewayRuntimeAdapters {
-  midnight: MidnightAdapter;
-  cardano: CardanoAdapter;
-}
-
-/**
- * Resolves Midnight and Cardano adapters based on `.env` switchboard flags.
- * Member 1 develops entirely against `mock` adapters until Member 2 & Member 3
- * pass their solo tests and flip `MIDNIGHT_MODE=live` / `CARDANO_MODE=live`.
- */
 export function resolveGatewayAdapters(
   env: Record<string, string | undefined> = process.env,
   liveOverrides?: Partial<GatewayRuntimeAdapters>,
@@ -37,13 +42,33 @@ export function resolveGatewayAdapters(
   return { midnight, cardano };
 }
 
-// Entrypoint smoke log when running `npm run dev:gateway`
-if (process.argv[1]?.endsWith("index.js")) {
-  const config = readSwitchboardConfig(process.env);
-  const adapters = resolveGatewayAdapters(process.env);
-  console.log("[api-gateway] Switchboard:", config);
-  console.log("[api-gateway] Active adapters:", {
-    midnight: adapters.midnight.mode,
-    cardano: adapters.cardano.mode,
+function isExecutedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return import.meta.url === pathToFileURL(entry).href;
+}
+
+if (isExecutedDirectly()) {
+  const runtime = createGatewayApp({
+    resolveAdapters: (env) => resolveGatewayAdapters(env),
   });
+
+  const server = runtime.app.listen(runtime.config.port, () => {
+    runtime.setBaseUrl(`http://127.0.0.1:${runtime.config.port}`);
+    console.log("[api-gateway] Switchboard:", runtime.config.switchboard);
+    console.log("[api-gateway] Active adapters:", {
+      midnight: runtime.adapters.midnight.mode,
+      cardano: runtime.adapters.cardano.mode,
+    });
+    console.log(`[api-gateway] Listening on http://localhost:${runtime.config.port}`);
+  });
+
+  const shutdown = () => {
+    server.close(() => {
+      runtime.store.close();
+      process.exit(0);
+    });
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 }
