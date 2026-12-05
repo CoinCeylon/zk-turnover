@@ -1,0 +1,24 @@
+{
+  "name": "wallet-demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@vitejs/devtools": "^0.8.3",
+    "@vitejs/devtools-rolldown": "^0.8.3",
+    "@vitejs/devtools-vite": "^0.8.3",
+    "vite": "^8.4.0",
+    "vite-plugin-node-polyfills": "^0.28.0"
+  },
+  "dependencies": {
+    "@emurgo/cardano-serialization-lib-browser": "^17.0.0",
+    "@meshsdk/core": "^1.9.2",
+    "@meshsdk/wallet": "^1.9.2"
+  }
+}

@@ -1,0 +1,18 @@
+name = "kovida/veil402"
+version = "0.0.0"
+compiler = "v1.1.24"
+plutus = "v3"
+license = "Apache-2.0"
+description = "Aiken contracts for project 'kovida/veil402'"
+
+[repository]
+user = "kovida"
+project = "veil402"
+platform = "github"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "v4.0.0"
+source = "github"
+
+[config]
