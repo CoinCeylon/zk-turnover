@@ -319,10 +319,18 @@ class InteractiveMockVeilClient implements VeilWebClient {
       });
     }
 
+    const usedRisk = targetIds.includes("sme-credit-risk-snapshot");
+    const usedTrade = targetIds.includes("lk-export-tariff-intel");
+    const answerMarkdown =
+      usedRisk && !usedTrade
+        ? "Counterparty PV-88421-LK holds an A- low-risk commercial rating with zero sanctions hits, zero active disputes, and a 29-day median B2B invoice settlement cycle. Under Sri Lanka PDPA Act No. 9 of 2022, private eligibility checks ensured the credit bureau never learned which organization ran the lookup."
+        : usedTrade && usedRisk
+          ? "Export shipments qualify for 0.0% EU GSP+ duty with plot-level EUDR geolocation (18.4h Colombo clearance), and counterparty PV-88421-LK passes commercial risk screening at Tier A- with zero sanctions flags — unlocked privately with zero corporate identity leaked."
+          : "Ceylon exports to the EU qualify for 0.0% preferential duty under GSP+ when accompanied by plot-level EUDR origin geolocation. Under Sri Lanka PDPA Act No. 9 of 2022, private eligibility checks prevent corporate identity or raw personal records from being exposed to external commercial data providers.";
+
     return {
       question: request.question,
-      answerMarkdown:
-        "Ceylon exports to the EU qualify for 0.0% preferential duty under GSP+ when accompanied by plot-level EUDR origin geolocation. Under Sri Lanka PDPA Act No. 9 of 2022, private eligibility checks prevent corporate identity or raw personal records from being exposed to external commercial data providers.",
+      answerMarkdown,
       totalSpentLovelace: totalSpent.toString(),
       queriesExecuted: traces.length,
       steps,
@@ -375,24 +383,28 @@ class InteractiveMockVeilClient implements VeilWebClient {
  */
 class LiveHttpVeilClient implements VeilWebClient {
   readonly mode = "live" as const;
+  private activePresetId: BusinessPassPresetId = "licensed-sme";
 
-  constructor(readonly baseUrl: string) { }
+  constructor(readonly baseUrl: string) {}
 
   getActivePassPreset(): BusinessPassPreset {
-    return BUSINESS_PASS_PRESETS[0]!;
+    return (
+      BUSINESS_PASS_PRESETS.find((p) => p.id === this.activePresetId) ?? BUSINESS_PASS_PRESETS[0]!
+    );
   }
 
   getActiveCredentialSummary() {
+    const preset = this.getActivePassPreset();
     return {
-      orgDisplayName: "Verified Midnight Credential",
-      tierLabel: "Tier 2 · Licensed Business",
-      regionsLabel: "LK, EU",
+      orgDisplayName: preset.label,
+      tierLabel: preset.tierLabel,
+      regionsLabel: preset.regionsLabel,
       revoked: false,
     };
   }
 
-  async switchBusinessPass(_presetId: BusinessPassPresetId): Promise<void> {
-    // Controlled by local Midnight wallet / Proof Server in live mode
+  async switchBusinessPass(presetId: BusinessPassPresetId): Promise<void> {
+    this.activePresetId = presetId;
   }
 
   async listCatalog(): Promise<readonly DatasetEndpoint[]> {
@@ -422,29 +434,38 @@ class LiveHttpVeilClient implements VeilWebClient {
   ): Promise<QuerySuccessResponse<TData>> {
     const challenge = await this.requestChallenge(request.endpointId);
 
-    // Ask gateway/proof bridge for unsigned tx & proof headers (wired at Gate 1/2)
     const prepRes = await fetch(`${this.baseUrl}/api/x402/prepare`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         endpointId: request.endpointId,
         payerAddress: options?.payerAddress ?? DEMO_ADDRESSES.DEMO_BUYER_PREPROD,
+        presetId: this.activePresetId,
         challenge,
       }),
     });
     if (!prepRes.ok) {
-      throw new Error(`Failed to prepare x402 payment & ZK proof (${prepRes.status})`);
+      let msg = `Failed to prepare x402 payment & ZK proof (${prepRes.status})`;
+      try {
+        const errJson = (await prepRes.json()) as { message?: string; error?: string };
+        if (errJson.message) msg = errJson.message;
+      } catch {
+        // fallback to status message
+      }
+      throw new Error(msg);
     }
     const prepared = (await prepRes.json()) as {
       unsignedTxCbor: string;
       zkProofHex: string;
       nullifierHash: string;
       policyId: string;
+      cardanoMode?: "mock" | "live";
     };
 
-    const signedTxCbor = options?.signTx
-      ? await options.signTx(prepared.unsignedTxCbor)
-      : prepared.unsignedTxCbor;
+    const signedTxCbor =
+      prepared.cardanoMode === "live" && options?.signTx
+        ? await options.signTx(prepared.unsignedTxCbor)
+        : prepared.unsignedTxCbor;
 
     const retryRes = await fetch(`${this.baseUrl}/api/query/${encodeURIComponent(request.endpointId)}`, {
       method: "POST",
@@ -459,8 +480,14 @@ class LiveHttpVeilClient implements VeilWebClient {
     });
 
     if (!retryRes.ok) {
-      const errBody = await retryRes.text();
-      throw new Error(`Verified query failed (${retryRes.status}): ${errBody}`);
+      let msg = `Verified query failed (${retryRes.status})`;
+      try {
+        const errJson = (await retryRes.json()) as { message?: string; error?: string };
+        if (errJson.message) msg = errJson.message;
+      } catch {
+        // fallback
+      }
+      throw new Error(msg);
     }
     return (await retryRes.json()) as QuerySuccessResponse<TData>;
   }

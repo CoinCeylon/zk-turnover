@@ -55,8 +55,8 @@ Redeemers: `WithdrawBond` (Constr 0), `ClaimCompensation` (Constr 1).
 - contain the **exact** lovelace amount (the validator uses `==`).
 
 Compiled validator: `sla_revenue_vault.sla_revenue_vault.spend`, Plutus V3
-- Script hash: `619eab1a91e78ddbeb0976fc7b05516dc25e48590755769d07247d04`
-- Preprod address: `addr_test1wpsea2c6j8ncmkltp9m0c7c929kuyhjgtyr42a5aquj86pq9ftgg8`
+- Script hash: `1372fdcb3c38258a1b1730c334ef39e50a795233bb261b9880aecb38`
+- Compiled revenue validator: `revenue_settlement.revenue_settlement.spend` (`b89bbada524534668ff1f1985ae250695474224c4eee54404bf5b394`)
 
 The frontend recomputes both from `plutus.json` at startup and refuses to work if they don't match.
 

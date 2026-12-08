@@ -168,9 +168,26 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
                 <div className="text-[11px] font-medium uppercase tracking-wider text-[#52525B] mb-2">
                   Executive Summary
                 </div>
-                <p className="text-[14px] leading-7 text-[#E4E4E7]">
-                  {latestAgentResult.answerMarkdown}
-                </p>
+                <div className="space-y-2 text-[14px] leading-7 text-[#E4E4E7]">
+                  {latestAgentResult.answerMarkdown
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter((line) => line.length > 0 && !line.startsWith("###"))
+                    .map((line, idx) => {
+                      const clean = line
+                        .replace(/^[-*]\s+/, "")
+                        .replace(/^>\s+/, "")
+                        .replace(/\*\*/g, "")
+                        .replace(/\*/g, "")
+                        .replace(/`/g, "");
+                      const isBullet = line.startsWith("- ") || line.startsWith("* ");
+                      return (
+                        <p key={idx} className={isBullet ? "pl-3 border-l border-[#27272A] text-[13px] leading-6 text-[#D4D4D8]" : ""}>
+                          {clean}
+                        </p>
+                      );
+                    })}
+                </div>
               </div>
 
               {/* Clean Side-by-Side Sourced Evidence Columns */}

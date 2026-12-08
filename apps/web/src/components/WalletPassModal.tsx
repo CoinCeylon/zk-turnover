@@ -181,7 +181,7 @@ export const WalletPassModal: React.FC<WalletPassModalProps> = ({
                 Private Business Pass (Midnight Credential)
               </span>
               <span className="text-[11px] text-[#71717A]">
-                {clientMode === "mock" ? "Test policy enforcement" : "Live credential"}
+                {clientMode === "mock" ? "Local mock policy test" : "Gateway ZK policy test"}
               </span>
             </div>
 
@@ -192,7 +192,7 @@ export const WalletPassModal: React.FC<WalletPassModalProps> = ({
                   <button
                     key={preset.id}
                     type="button"
-                    disabled={switchingPass !== null || clientMode === "live"}
+                    disabled={switchingPass !== null}
                     onClick={() => handleSwitchPass(preset.id)}
                     className={`w-full px-3.5 py-2.5 rounded-lg border text-left transition-colors cursor-pointer disabled:opacity-60 ${
                       isSelected

@@ -463,15 +463,33 @@ const VerifiedReportCard: React.FC<VerifiedReportCardProps> = ({
     );
   } else {
     headerTitle = `${endpoint.name} — Verified Output`;
-    kpis = Object.entries(data)
-      .filter(([k]) => k !== "updatedAt" && k !== "params")
-      .slice(0, 4)
-      .map(([k, v]) => ({
-        label: formatParamLabel(k),
-        value: typeof v === "object" ? JSON.stringify(v) : String(v),
-        subtext: "Verified response",
-      }));
-    recommendation = "Response delivered privately with zero buyer identity shared.";
+    kpis = [
+      {
+        label: "Delivery Status",
+        value: "Verified",
+        subtext: "Payload unlocked",
+        highlight: true,
+      },
+      {
+        label: "Privacy Check",
+        value: "Shielded",
+        subtext: "0% identity shared",
+        highlight: true,
+      },
+      {
+        label: "Fee Settled",
+        value: lovelaceToAdaString(endpoint.priceLovelace),
+        subtext: "75 / 20 / 5 split",
+      },
+      {
+        label: "Quality Bond",
+        value: lovelaceToAdaString(endpoint.slaBondLovelace),
+        subtext: "SLA-backed provider",
+      },
+    ];
+    recommendation = String(
+      data["result"] ?? "Verified gated payload delivered privately with zero buyer identity shared.",
+    );
   }
 
   return (

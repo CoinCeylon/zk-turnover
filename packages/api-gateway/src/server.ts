@@ -355,6 +355,8 @@ export function createGatewayApp(options: CreateGatewayAppOptions = {}) {
         issuerMerkleRoot: zkProof.issuerMerkleRoot,
         estimatedFeeLovelace: unsigned.estimatedFeeLovelace,
         metadataAttached: unsigned.metadataAttached,
+        cardanoMode: adapters.cardano.mode,
+        midnightMode: adapters.midnight.mode,
         proof: zkProof,
       });
     } catch (err) {

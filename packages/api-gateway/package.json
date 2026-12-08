@@ -14,7 +14,9 @@
     "smoke": "npm run build && node dist/scripts/smoke.js"
   },
   "dependencies": {
+    "@zk-turnover/cardano-settlement": "*",
     "@zk-turnover/contracts-spec": "*",
+    "@zk-turnover/midnight-privacy": "*",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

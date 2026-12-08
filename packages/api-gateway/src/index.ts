@@ -1,11 +1,15 @@
 import { pathToFileURL } from "node:url";
 import {
+  DEMO_ADDRESSES,
   MockCardanoAdapter,
   MockMidnightAdapter,
+  NETWORK_CONFIG,
   readSwitchboardConfig,
   type CardanoAdapter,
   type MidnightAdapter,
 } from "@zk-turnover/contracts-spec";
+import { LiveCardanoAdapter } from "@zk-turnover/cardano-settlement";
+import { LiveMidnightAdapter } from "@zk-turnover/midnight-privacy";
 import { createGatewayApp, type GatewayRuntimeAdapters } from "./server.js";
 
 export * from "./middleware/zkAuthMiddleware.js";
@@ -29,15 +33,44 @@ export function resolveGatewayAdapters(
 ): GatewayRuntimeAdapters {
   const config = readSwitchboardConfig(env);
 
-  const midnight: MidnightAdapter =
-    config.midnightMode === "live" && liveOverrides?.midnight
-      ? liveOverrides.midnight
-      : new MockMidnightAdapter();
+  let midnight: MidnightAdapter;
+  if (config.midnightMode === "live") {
+    midnight =
+      liveOverrides?.midnight ??
+      new LiveMidnightAdapter({
+        proofServerUrl:
+          env["MIDNIGHT_PROOF_SERVER_URL"]?.trim() ||
+          NETWORK_CONFIG.MIDNIGHT_DEFAULT_PROOF_SERVER_URL,
+        contractAddress:
+          env["MIDNIGHT_ACCESS_GATE_CONTRACT_ADDRESS"]?.trim() ||
+          "midnight_access_gate_testnet_v1",
+        indexerUrl: env["MIDNIGHT_INDEXER_URL"]?.trim() || undefined,
+        nodeUrl: env["MIDNIGHT_NODE_URL"]?.trim() || undefined,
+        allowLocalFallback: env["MIDNIGHT_ALLOW_LOCAL_FALLBACK"]?.trim().toLowerCase() === "true",
+      });
+  } else {
+    midnight = new MockMidnightAdapter();
+  }
 
-  const cardano: CardanoAdapter =
-    config.cardanoMode === "live" && liveOverrides?.cardano
-      ? liveOverrides.cardano
-      : new MockCardanoAdapter();
+  let cardano: CardanoAdapter;
+  if (config.cardanoMode === "live") {
+    const networkRaw = env["CARDANO_NETWORK"]?.trim().toLowerCase();
+    cardano =
+      liveOverrides?.cardano ??
+      new LiveCardanoAdapter({
+        network: networkRaw === "preview" ? "preview" : "preprod",
+        scriptAddress:
+          env["CARDANO_SLA_VAULT_SCRIPT_ADDRESS"]?.trim() || DEMO_ADDRESSES.VAULT_SCRIPT_PREPROD,
+        protocolTreasuryAddress:
+          env["CARDANO_PROTOCOL_TREASURY_ADDRESS"]?.trim() ||
+          DEMO_ADDRESSES.PROTOCOL_TREASURY_PREPROD,
+        blockfrostApiKey: env["BLOCKFROST_PREPROD_API_KEY"]?.trim() || undefined,
+        koiosUrl:
+          env["KOIOS_PREPROD_URL"]?.trim() || NETWORK_CONFIG.CARDANO_KOIOS_PREPROD_URL,
+      });
+  } else {
+    cardano = new MockCardanoAdapter();
+  }
 
   return { midnight, cardano };
 }
