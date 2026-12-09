@@ -4,9 +4,7 @@
 
 > **Zero subscriptions. Zero corporate identity leakage. Native `HTTP 402` per-query settlement on Cardano, gated by Midnight zero-knowledge proofs.**
 
-* **2–4 Minute Demo Video:** `ADD_YOUR_UNLISTED_YOUTUBE_OR_DRIVE_LINK_HERE` *(recorded from [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md))*
-* **Manual QA Guide:** [docs/MANUAL_QA_GUIDE.md](docs/MANUAL_QA_GUIDE.md)
-* **Grand Finale Pitch Deck Outline:** [docs/PITCH_DECK_OUTLINE.md](docs/PITCH_DECK_OUTLINE.md)
+* **2–4 Minute Demo Video:** `ADD_YOUR_UNLISTED_YOUTUBE_OR_DRIVE_LINK_HERE`
 
 ---
 
