@@ -9,6 +9,11 @@ build/
 out/
 *.tsbuildinfo
 
+# Local SQLite runtime data
+/data/
+*.sqlite
+*.sqlite-*
+
 # Environment & Secrets (NEVER commit keys, API tokens, or seed phrases!)
 .env
 .env.*

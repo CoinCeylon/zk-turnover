@@ -9,9 +9,21 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev": "npm run build && node dist/index.js",
-    "test": "npm run typecheck"
+    "start": "node dist/index.js",
+    "test": "npm run build && node --test dist/middleware/zkAuthMiddleware.test.js dist/gateway.test.js",
+    "smoke": "npm run build && node dist/scripts/smoke.js"
   },
   "dependencies": {
-    "@zk-turnover/contracts-spec": "*"
+    "@zk-turnover/cardano-settlement": "*",
+    "@zk-turnover/contracts-spec": "*",
+    "@zk-turnover/midnight-privacy": "*",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21"
   }
 }

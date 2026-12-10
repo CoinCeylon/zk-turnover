@@ -18,9 +18,11 @@
   },
   "scripts": {
     "build:spec": "npm --workspace=@zk-turnover/contracts-spec run build",
+    "build:adapters": "npm run build:spec && npm --workspace=@zk-turnover/midnight-privacy run build && npm --workspace=@zk-turnover/cardano-settlement run build",
     "test:spec": "npm --workspace=@zk-turnover/contracts-spec run test",
-    "build": "npm run build:spec && npm --workspaces --if-present run build",
-    "typecheck": "npm run build:spec && npm --workspaces --if-present run typecheck",
+    "test:all": "npm run build:adapters && npm run test:spec && npm run test:midnight && npm run test:cardano && npm run test:gateway",
+    "build": "npm run build:adapters && npm --workspace=@zk-turnover/api-gateway run build && npm --workspace=@zk-turnover/web run build",
+    "typecheck": "npm run build:adapters && npm --workspaces --if-present run typecheck",
     "dev:gateway": "npm --workspace=@zk-turnover/api-gateway run dev",
     "test:gateway": "npm --workspace=@zk-turnover/api-gateway run test",
     "dev:midnight": "npm --workspace=@zk-turnover/midnight-privacy run dev",

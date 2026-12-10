@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Veil402 – SLA Revenue Vault</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◈</span>
+      <div>
+        <h1>Veil402</h1>
+        <p class="tagline">SLA Revenue Vault on Cardano Preprod</p>
+      </div>
+    </div>
+    <div class="wallet-actions">
+      <span id="networkBadge" class="badge" hidden></span>
+      <button id="connectWallet" class="btn primary">Connect Eternl</button>
+      <button id="disconnectWallet" class="btn ghost" hidden>Disconnect</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <p>
+        A service provider locks ADA as a bond. Before the dispute deadline, the attestor can
+        award compensation to the customer. After the deadline, the provider can withdraw the full
+        bond. The rules are enforced on-chain by the Aiken validator.
+      </p>
+    </section>
+
+    <section class="card" id="contractCard">
+      <h2>Smart contract</h2>
+      <dl class="kv">
+        <dt>Validator</dt><dd id="validatorTitle">–</dd>
+        <dt>Script hash</dt><dd id="scriptHash" class="mono">–</dd>
+        <dt>Script address</dt><dd id="scriptAddress" class="mono">–</dd>
+        <dt>Verification</dt><dd id="validatorStatus">Loading…</dd>
+      </dl>
+    </section>
+
+    <section class="card" id="walletCard">
+      <h2>Wallet</h2>
+      <p id="walletEmpty" class="muted">Connect Eternl (set to the Preprod network) to begin.</p>
+      <dl class="kv" id="walletDetails" hidden>
+        <dt>Network</dt><dd id="walletNetwork">–</dd>
+        <dt>Address</dt><dd id="walletAddress" class="mono">–</dd>
+        <dt>Payment key hash</dt><dd id="walletKeyHash" class="mono">–</dd>
+        <dt>Balance</dt><dd id="walletBalance">–</dd>
+      </dl>
+      <p id="walletError" class="alert error" hidden></p>
+    </section>
+
+    <section class="card wide" id="createCard">
+      <h2>Create bond</h2>
+      <p class="muted">The connected wallet is the <strong>provider</strong> and pays the bond.</p>
+      <form id="bondForm" novalidate>
+        <div class="grid">
+          <label class="field span-2">
+            <span>Provider (connected wallet)</span>
+            <input id="providerDisplay" type="text" readonly placeholder="Connect wallet first" />
+          </label>
+          <label class="field span-2">
+            <span>Attestor address</span>
+            <input id="attestorAddress" type="text" placeholder="addr_test1…" autocomplete="off" spellcheck="false" />
+            <small id="attestorHash" class="hint mono"></small>
+          </label>
+          <label class="field span-2">
+            <span>Customer address</span>
+            <input id="customerAddress" type="text" placeholder="addr_test1…" autocomplete="off" spellcheck="false" />
+            <small id="customerHash" class="hint mono"></small>
+          </label>
+          <label class="field">
+            <span>Service ID</span>
+            <input id="serviceId" type="text" value="weather-api" maxlength="64" />
+            <small id="serviceIdHex" class="hint mono"></small>
+          </label>
+          <label class="field">
+            <span>Dispute deadline</span>
+            <input id="deadline" type="datetime-local" />
+            <small class="hint">Your local time zone</small>
+          </label>
+          <label class="field">
+            <span>Bond amount (ADA)</span>
+            <input id="bondAda" type="text" inputmode="decimal" value="10" />
+          </label>
+          <label class="field">
+            <span>Compensation (ADA)</span>
+            <input id="compensationAda" type="text" inputmode="decimal" value="3" />
+          </label>
+        </div>
+        <ul id="formErrors" class="alert error" hidden></ul>
+        <div class="form-actions">
+          <button id="createBond" type="submit" class="btn primary" disabled>Create bond</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card wide" id="statusCard" hidden>
+      <h2>Transaction status</h2>
+      <ol class="steps" id="txSteps">
+        <li data-step="built">Built</li>
+        <li data-step="signed">Signed</li>
+        <li data-step="submitted">Submitted</li>
+        <li data-step="confirmed">Confirmed</li>
+        <li data-step="verified">Verified</li>
+      </ol>
+      <p id="txMessage"></p>
+      <p id="txLink" hidden></p>
+    </section>
+
+    <section class="card wide" id="bondsCard">
+      <div class="card-head">
+        <h2>Bonds at the contract</h2>
+        <button id="refreshBonds" class="btn ghost small">Refresh bonds</button>
+      </div>
+      <label class="check"><input type="checkbox" id="onlyMine" checked /> Only bonds where I am provider, attestor or customer</label>
+      <div id="bondsList" class="bonds"><p class="muted">Loading…</p></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Preprod testnet only · Data from Koios · Your keys never leave Eternl
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
