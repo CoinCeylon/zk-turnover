@@ -4,7 +4,7 @@
 
 > **Zero subscriptions. Zero corporate identity leakage. Native `HTTP 402` per-query settlement on Cardano, gated by Midnight zero-knowledge proofs.**
 
-* **2–4 Minute Demo Video:** `ADD_YOUR_UNLISTED_YOUTUBE_OR_DRIVE_LINK_HERE`
+* **2–4 Minute Demo Video:** [Watch the Veil402 Demo Video (YouTube)](https://youtu.be/W9DQG987CS0)
 
 ---
 
